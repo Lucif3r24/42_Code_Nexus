@@ -112,15 +112,14 @@ class CSVExport:
     def process_output(self, data: list[tuple[int, str]]) -> None:
         values = [element[1] for element in data]
         result = ",".join(values)
-        print(f"CSV Output: \n{result}")
+        print(f"CSV Output:\n{result}")
 
 
 class JSONExport:
     def process_output(self, data: list[tuple[int, str]]) -> None:
-        result: dict[str, str] = {}
-        for element in data:
-            result[f"item_{element[0]}"] = element[1]
-        print(f"JSON Output: \n {result}")
+        parts = [f'"item_{e[0]}": "{e[1]}"' for e in data]
+        json_str = "{" + ", ".join(parts) + "}"
+        print(f"JSON Output:\n{json_str}")
 
 
 class DataStream:
@@ -150,7 +149,7 @@ class DataStream:
             for proc in self.proc_list:
                 print(
                     f"{proc.name}: total {proc.total_ingested} items processed"
-                    f" ,remaining {len(proc.data)} on processor")
+                    f", remaining {len(proc.data)} on processor")
 
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
         for proc in self.proc_list:
@@ -163,7 +162,7 @@ class DataStream:
 
 
 if __name__ == "__main__":
-    print("=== Code Nexus - Data pipeline ===\n")
+    print("=== Code Nexus - Data Pipeline ===\n")
 
     print("Initialize Data Stream...\n")
     stream = DataStream()
