@@ -16,6 +16,10 @@ class DataProcessor(ABC):
         ...
 
     def output(self) -> tuple[int, str]:
+
+        if (len(self.data) == 0):
+            raise ValueError("Empty storage ! Cannot pop")
+
         index = (self.total_ingested - len(self.data))
         oldest_data = self.data.pop(0)
         return index, oldest_data
@@ -121,7 +125,7 @@ class DataStream:
             if not valid:
                 print(
                     "DataStream error - Can't process element in "
-                    f"stream: {element}")
+                    f"stream: {element}\n")
 
     def print_processors_stats(self) -> None:
         if not self.proc_list:
@@ -142,26 +146,28 @@ if __name__ == "__main__":
     stream.print_processors_stats()
 
     print("\nRegistering Numeric Processor\n")
+
     stream.register_processor(NumericProcessor())
-    print("Send first batch of data on stream: ['Hello world', [3.14,-1, 2.71]"
-          ", [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh "
-          "instead'}, {'log_level': 'INFO', 'log_message': 'User wil is "
-          "connected'}], 42, ['Hi', 'five']]")
-    stream.process_stream(['Hello world', [3.14, -1, 2.71], [{
-        'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh '
-        'instead'}, {'log_level': 'INFO', 'log_message':
-                     'User wil is connected'}], 42, ['Hi', 'five']])
-    print("== DataStream statistics ==")
+    numeric_data = ['Hello world', [3.14, -1, 2.71],
+                    [{'log_level': 'WARNING',
+                      'log_message': 'Telnet access! Use ssh instead'},
+                     {'log_level': 'INFO',
+                      'log_message': 'User wil is connected'}],
+                    42, ['Hi', 'five']]
+
+    print(f"Send first batch of data on stream: {numeric_data}\n")
+    stream.process_stream(numeric_data)
+    print("\n== DataStream statistics ==")
     stream.print_processors_stats()
 
     print("\nRegistering other data processors")
+
     stream.register_processor(TextProcessor())
     stream.register_processor(LogProcessor())
+
     print("Send the same batch again")
-    stream.process_stream(['Hello world', [3.14, -1, 2.71], [{
-        'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh '
-        'instead'}, {'log_level': 'INFO', 'log_message':
-                     'User wil is connected'}], 42, ['Hi', 'five']])
+    stream.process_stream(numeric_data)
+
     print("== DataStream statistics ==")
     stream.print_processors_stats()
 
@@ -173,5 +179,6 @@ if __name__ == "__main__":
     stream.proc_list[1].output()
     stream.proc_list[1].output()
     stream.proc_list[2].output()
-    print("== DataStream statistics ==")
+
+    print("\n== DataStream statistics ==")
     stream.print_processors_stats()
