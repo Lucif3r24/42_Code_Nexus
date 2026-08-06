@@ -16,6 +16,10 @@ class DataProcessor(ABC):
         ...
 
     def output(self) -> tuple[int, str]:
+
+        if (len(self.data) == 0):
+            raise ValueError("Empty storage ! Cannot pop")
+
         index = (self.total_ingested - len(self.data))
         oldest_data = self.data.pop(0)
         return index, oldest_data
@@ -173,14 +177,21 @@ if __name__ == "__main__":
     stream.register_processor(NumericProcessor())
     stream.register_processor(TextProcessor())
     stream.register_processor(LogProcessor())
-    print("Send first batch of data on stream: ['Hello world', [3.14,-1, 2.71]"
-          ", [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh "
-          "instead'}, {'log_level': 'INFO', 'log_message': 'User wil is "
-          "connected'}], 42, ['Hi', 'five']]\n")
-    stream.process_stream(['Hello world', [3.14, -1, 2.71], [{
-        'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh '
-        'instead'}, {'log_level': 'INFO', 'log_message':
-                     'User wil is connected'}], 42, ['Hi', 'five']])
+
+    data = ['Hello world', [3.14, -1, 2.71],
+            [{'log_level': 'WARNING',
+             'log_message': 'Telnet access! Use ssh ''instead'},
+             {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
+            42, ['Hi', 'five']]
+
+    data2 = [21, ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
+             [{'log_level': 'ERROR', 'log_message': '500 server crash'},
+             {'log_level': 'NOTICE',
+              'log_message': 'Certificate expires in 10 days'}],
+             [32, 42, 64, 84, 128, 168], 'World hello']
+
+    print(f"Send first batch of data on stream: {data}\n")
+    stream.process_stream(data)
 
     print("== DataStream statistics ==")
     stream.print_processors_stats()
@@ -191,19 +202,8 @@ if __name__ == "__main__":
     print("\n== DataStream statistics ==")
     stream.print_processors_stats()
 
-    print("\nSend another batch of data: [21, ['I love AI', 'LLMs are "
-          "wonderful', 'Stay healthy'], [{'log_level': 'ERROR', 'log_message'"
-          ": '500 server crash'}, {'log_level': 'NOTICE', 'log_message': "
-          "'Certificate expires in 10 days'}], [32, 42, 64, 84, 128, 168], "
-          "'World hello']\n")
-    stream.process_stream([
-        21,
-        ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
-        [{'log_level': 'ERROR', 'log_message': '500 server crash'},
-         {'log_level': 'NOTICE',
-          'log_message': 'Certificate expires in 10 days'}],
-        [32, 42, 64, 84, 128, 168],
-        'World hello'])
+    print(f"\nSend another batch of data: {data2}\n")
+    stream.process_stream(data2)
 
     print("\n== DataStream statistics ==")
     stream.print_processors_stats()
