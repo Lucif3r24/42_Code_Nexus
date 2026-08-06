@@ -15,6 +15,10 @@ class DataProcessor(ABC):
         ...
 
     def output(self) -> tuple[int, str]:
+
+        if (len(self.data) == 0):
+            raise ValueError("Empty storage ! Cannot pop")
+
         index = (self.total_ingested - len(self.data))
         oldest_data = self.data.pop(0)
         return index, oldest_data
@@ -104,43 +108,56 @@ if __name__ == "__main__":
 
     print("Testing Numeric Processor...")
     num_proc = NumericProcessor()
+
     print(f"Trying to validate input '42': {num_proc.validate(42)}")
     print(f"Trying to validate input 'Hello': {num_proc.validate('Hello')}")
     print("Test invalid ingestion of string 'foo' without prior validation: ")
+
     try:
         num_proc.ingest("foo")
     except ValueError as e:
         print(f"Got exception: {e}")
+
     print("Processing data: [1, 2, 3, 4, 5]")
     num_proc.ingest([1, 2, 3, 4, 5])
     print("Extracting 3 values...")
-    num_value0 = num_proc.output()
-    num_value1 = num_proc.output()
-    num_value2 = num_proc.output()
-    print(f"Numeric value {num_value0[0]}: {num_value0[1]}")
-    print(f"Numeric value {num_value1[0]}: {num_value1[1]}")
-    print(f"Numeric value {num_value2[0]}: {num_value2[1]}\n")
+    try:
+        for i in range(3):
+            rank, value = num_proc.output()
+            print(f"Numeric value {rank}: {value}")
+    except Exception as error:
+        print(error)
 
-    print("Testing Text Processor...")
+    print("\nTesting Text Processor...")
     text_proc = TextProcessor()
+
     print(f"Trying to validate input '42': {text_proc.validate(42)}")
     print("Processing data: ['Hello', 'Nexus', 'World']")
-    text_proc.ingest(["Hello", "Nexus", "World"])
-    print("Extracting 1 value...")
-    text_value0 = text_proc.output()
-    print(f"Text value {text_value0[0]}: {text_value0[1]}\n")
 
-    print("Testing Log Processor...")
+    text_proc.ingest(["Hello", "Nexus", "World"])
+
+    print("Extracting 1 value...")
+    try:
+        for i in range(1):
+            rank, value = text_proc.output()
+            print(f"Numeric value {rank}: {value}")
+    except Exception as error:
+        print(error)
+
+    print("\nTesting Log Processor...")
     log_proc = LogProcessor()
+    log_data = [
+        {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
+        {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}
+    ]
+
     print(f"Trying to validate input 'Hello': {log_proc.validate('Hello')}")
-    print("Processing data: [{'log_level': 'NOTICE', 'log_message':"
-          "'Connection to server'}, {'log_level': 'ERROR', 'log_message':"
-          "'Unauthorized access!!'}]")
-    log_proc.ingest([{'log_level': 'NOTICE', 'log_message': 'Connection to'
-                      'server'}, {'log_level': 'ERROR', 'log_message':
-                                  'Unauthorized access!!'}])
+    print(f"Processing data: {log_data}")
+    log_proc.ingest(log_data)
     print("Extracting 2 values...")
-    log_value0 = log_proc.output()
-    log_value1 = log_proc.output()
-    print(f"Log entry {log_value1[0]}: {log_value1[1]}")
-    print(f"Log entry {log_value0[0]}: {log_value0[1]}")
+    try:
+        for i in range(2):
+            rank, value = log_proc.output()
+            print(f"{rank}: {value}")
+    except Exception as error:
+        print(error)
